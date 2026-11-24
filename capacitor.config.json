@@ -1,0 +1,10 @@
+{
+  "appId": "com.birthdaybuddy.app",
+  "appName": "BirthdayBuddy",
+  "webDir": "www",
+  "backgroundColor": "#0D0B1A",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_bb", "iconColor": "#7C5CFF" }
+  }
+}
