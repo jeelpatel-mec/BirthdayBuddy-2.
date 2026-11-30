@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Patches the generated Capacitor android project: icon, dark theme, widgets, plugin bridge, offline fonts.
 Runs automatically after `npx cap sync` (see package.json). Safe to run many times."""
-import os, re, sys, glob, subprocess, hashlib, urllib.request
+import os, re, sys, glob, json, shutil, subprocess, hashlib, urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 AND = os.path.join(ROOT, 'android')
@@ -91,8 +91,8 @@ try:
     def foreground(S):
         if SRC is not None:
             im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-            c0 = int(SRC.width * 0.05)
-            g = SRC.crop((c0, c0, SRC.width - c0, SRC.height - c0)).resize((int(S * 0.7), int(S * 0.7)), Image.LANCZOS).convert('RGBA')
+            c0 = int(SRC.width * 0.1)
+            g = SRC.crop((c0, c0, SRC.width - c0, SRC.height - c0)).resize((int(S * 0.74), int(S * 0.74)), Image.LANCZOS).convert('RGBA')
             im.paste(g, ((S - g.width) // 2, (S - g.height) // 2))
             return im
         im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
@@ -145,17 +145,89 @@ if os.path.exists(sp):
         w(sp, s2)
         print('[bb] theme patched')
 
+# ---------------------------------------------------------------- google sign-in: fixed app key + web client id
+# 1) the same signing key on every build, so the SHA-1 registered in Google Cloud keeps matching
+KS = os.path.join(ROOT, 'bb-debug.keystore')
+try:
+    if os.path.exists(KS):
+        dd = os.path.join(os.path.expanduser('~'), '.android')
+        os.makedirs(dd, exist_ok=True)
+        shutil.copyfile(KS, os.path.join(dd, 'debug.keystore'))
+        print('[bb] fixed signing key installed')
+        try:
+            kt = subprocess.run(['keytool', '-list', '-v', '-keystore', KS, '-storepass', 'android'], capture_output=True, text=True, timeout=40).stdout
+            mm = re.search(r'SHA1:\s*([0-9A-Fa-f:]+)', kt)
+            if mm:
+                print('[bb] APP SHA-1 =', mm.group(1))
+        except Exception as e:
+            print('[bb] keytool skipped:', e)
+    else:
+        print('[bb] WARNING: bb-debug.keystore is missing, Google sign-in will not match')
+except Exception as e:
+    print('[bb] signing key copy failed:', e)
+gp = os.path.join(AND, 'app', 'build.gradle')
+try:
+    if os.path.exists(gp) and os.path.exists(KS):
+        g = open(gp, encoding='utf-8').read()
+        if 'bb-signing' not in g:
+            sc = ('\n    // bb-signing\n    signingConfigs {\n        bbdebug {\n            storeFile file("../../bb-debug.keystore")\n'
+                  '            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }\n')
+            g2, n1 = re.subn(r'(\nandroid\s*\{)', lambda m_: m_.group(1) + sc, g, count=1)
+            g3, n2 = re.subn(r'(\n\s*buildTypes\s*\{)', lambda m_: m_.group(1) + '\n        debug {\n            signingConfig signingConfigs.bbdebug\n        }', g2, count=1)
+            if n1 and n2:
+                w(gp, g3)
+                print('[bb] gradle signing patched')
+            else:
+                print('[bb] gradle signing patch skipped (layout differs), using ~/.android key')
+except Exception as e:
+    print('[bb] gradle signing patch failed:', e)
+# 2) web client id from google_client_id.txt (one line, ends with .apps.googleusercontent.com)
+CID = ''
+try:
+    cp = os.path.join(ROOT, 'google_client_id.txt')
+    if os.path.exists(cp):
+        for ln in open(cp, encoding='utf-8').read().splitlines():
+            ln = ln.strip()
+            if re.match(r'^[0-9]+-[A-Za-z0-9_]+\.apps\.googleusercontent\.com$', ln):
+                CID = ln
+                break
+except Exception as e:
+    print('[bb] client id read failed:', e)
+print('[bb] google client id:', (CID[:12] + '...' + CID[-28:]) if CID else 'NOT SET (sign-in will show a setup message)')
+stp = os.path.join(RES, 'values', 'strings.xml')
+try:
+    sx = open(stp, encoding='utf-8').read() if os.path.exists(stp) else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
+    sx = re.sub(r'\s*<string name="server_client_id">.*?</string>', '', sx, flags=re.S)
+    sx = sx.replace('</resources>', '    <string name="server_client_id">' + (CID or 'NOT_SET') + '</string>\n</resources>', 1)
+    w(stp, sx)
+except Exception as e:
+    print('[bb] strings.xml patch failed:', e)
+try:
+    for cfgp in (os.path.join(MAIN, 'assets', 'capacitor.config.json'),):
+        if os.path.exists(cfgp):
+            cfg = json.load(open(cfgp, encoding='utf-8'))
+            ga = cfg.setdefault('plugins', {}).setdefault('GoogleAuth', {})
+            ga['scopes'] = ['profile', 'email', 'https://www.googleapis.com/auth/drive.appdata']
+            if CID:
+                ga['serverClientId'] = CID
+                ga['clientId'] = CID
+            w(cfgp, json.dumps(cfg, indent=2))
+            print('[bb] capacitor config: google auth set')
+except Exception as e:
+    print('[bb] capacitor config patch failed:', e)
+
 # ---------------------------------------------------------------- manifest
 mp = os.path.join(MAIN, 'AndroidManifest.xml')
 m = open(mp, encoding='utf-8').read()
 if 'bb-patched' not in m:
     perms = ''
-    for pm in ('POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE'):
+    for pm in ('POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'USE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'VIBRATE'):
         if 'android.permission.' + pm not in m:
             perms += '    <uses-permission android:name="android.permission.%s" />\n' % pm
     recv = ''
     for cls, label, res in (('CountdownWidget', 'BirthdayBuddy Next up', 'bb_widget_countdown'), ('NextThreeWidget', 'BirthdayBuddy Coming up', 'bb_widget_nextthree'),
-                            ('MonthWidget', 'BirthdayBuddy Month', 'bb_widget_month'), ('ChartWidget', 'BirthdayBuddy Chart', 'bb_widget_chart')):
+                            ('MonthWidget', 'BirthdayBuddy Month', 'bb_widget_month'), ('ChartWidget', 'BirthdayBuddy Chart', 'bb_widget_chart'),
+                            ('NoirWidget', 'BirthdayBuddy Noir', 'bb_widget_noir')):
         recv += ('        <receiver android:name=".%s" android:exported="true" android:label="%s">\n'
                  '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
                  '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/%s" />\n        </receiver>\n') % (cls, label, res)
@@ -177,6 +249,7 @@ prov('bb_widget_countdown', 110, 110, 2, 2)
 prov('bb_widget_nextthree', 250, 110, 4, 2)
 prov('bb_widget_month', 250, 250, 4, 4)
 prov('bb_widget_chart', 250, 110, 4, 2)
+prov('bb_widget_noir', 110, 110, 2, 2)
 
 # ---------------------------------------------------------------- java
 J = {}
@@ -223,6 +296,7 @@ public class WidgetBridgePlugin extends Plugin {
             refresh(ctx, mgr, new NextThreeWidget());
             refresh(ctx, mgr, new MonthWidget());
             refresh(ctx, mgr, new ChartWidget());
+            refresh(ctx, mgr, new NoirWidget());
         } catch (Throwable t) {
         }
     }
@@ -387,7 +461,8 @@ public class BBDraw {
         Paint p = paint();
         p.setColor(color);
         p.setTextSize(size);
-        p.setTypeface(bold ? Typeface.create(Typeface.DEFAULT, Typeface.BOLD) : Typeface.DEFAULT);
+        p.setTypeface(bold ? Typeface.create("sans-serif", Typeface.BOLD) : Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        p.setShadowLayer(size * 0.16f, 0f, size * 0.05f, 0x70000000);
         return p;
     }
 
@@ -473,6 +548,12 @@ public class BBDraw {
         m.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
         c.drawRoundRect(new RectF(0, 0, w, h), r, r, m);
         c.restoreToCount(sc);
+        Paint st = paint();
+        st.setStyle(Paint.Style.STROKE);
+        float sw = Math.max(1.5f, w / 260f);
+        st.setStrokeWidth(sw);
+        st.setColor(0x2EFFFFFF);
+        c.drawRoundRect(new RectF(sw / 2f, sw / 2f, w - sw / 2f, h - sw / 2f), r, r, st);
     }
 
     static void gradient(Canvas c, RectF r, int c1, int c2, boolean diagonal) {
@@ -568,9 +649,11 @@ public abstract class BBWidget extends AppWidgetProvider {
             float w = wd * dens;
             float h = hd * dens;
             float scale = dens;
-            float mx = Math.max(w, h);
-            if (mx > 640f) {
-                float k = 640f / mx;
+            android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+            float budget = Math.min(2300000f, dm.widthPixels * (float) dm.heightPixels * 0.55f);
+            float area = w * h;
+            if (area > budget) {
+                float k = (float) Math.sqrt(budget / area);
                 w *= k;
                 h *= k;
                 scale = dens * k;
@@ -632,6 +715,94 @@ public class CountdownWidget extends BBWidget {
             Paint sb = BBDraw.text(Color.WHITE, 12 * dp, false);
             sb.setAlpha(225);
             c.drawText(BBDraw.fit(BBDraw.sub(n), sb, w - 24 * dp), 12 * dp, h - 14 * dp, sb);
+        }
+        BBDraw.maskRound(c, sc, w, h, 22 * dp);
+    }
+}
+'''
+J['NoirWidget'] = r'''package com.birthdaybuddy.app;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+
+public class NoirWidget extends BBWidget {
+    private static Bitmap gray(Bitmap b) {
+        Bitmap o = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas cc = new Canvas(o);
+        Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+        ColorMatrix m = new ColorMatrix();
+        m.setSaturation(0f);
+        p.setColorFilter(new ColorMatrixColorFilter(m));
+        cc.drawBitmap(b, 0, 0, p);
+        return o;
+    }
+
+    @Override
+    protected void paint(Canvas c, int w, int h, BBData d, float dp) {
+        int sc = BBDraw.begin(c, w, h);
+        Paint bg = BBDraw.paint();
+        bg.setColor(0xFF000000);
+        c.drawRect(0, 0, w, h, bg);
+        Paint gl = BBDraw.paint();
+        gl.setShader(new RadialGradient(w * 0.5f, h * 0.42f, Math.max(w, h) * 0.75f, 0x2AFFFFFF, 0x00000000, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, gl);
+        if (d.people.isEmpty()) {
+            Paint t = BBDraw.text(Color.WHITE, 14 * dp, true);
+            t.setTextAlign(Paint.Align.CENTER);
+            c.drawText("Add a birthday", w / 2f, h / 2f, t);
+        } else {
+            BBData.Person n = d.people.get(0);
+            float cx = w / 2f;
+            float cy = h * 0.42f;
+            float r = Math.min(w, h * 0.9f) * 0.30f;
+            RectF ring = new RectF(cx - r, cy - r, cx + r, cy + r);
+            if (n.photo != null) {
+                c.save();
+                Path pa = new Path();
+                pa.addCircle(cx, cy, r - 5 * dp, Path.Direction.CW);
+                c.clipPath(pa);
+                BBDraw.cover(c, gray(n.photo), ring, 0.3f);
+                Paint dk = BBDraw.paint();
+                dk.setColor(0xA6000000);
+                c.drawRect(ring, dk);
+                c.restore();
+            }
+            Paint tr = BBDraw.paint();
+            tr.setStyle(Paint.Style.STROKE);
+            tr.setStrokeWidth(2.5f * dp);
+            tr.setColor(0x38FFFFFF);
+            c.drawCircle(cx, cy, r, tr);
+            float frac = Math.max(0f, Math.min(1f, 1f - n.days / 365f));
+            Paint ar = BBDraw.paint();
+            ar.setStyle(Paint.Style.STROKE);
+            ar.setStrokeWidth(3.5f * dp);
+            ar.setStrokeCap(Paint.Cap.ROUND);
+            ar.setColor(Color.WHITE);
+            c.drawArc(ring, -90f, 360f * frac, false, ar);
+            Paint nt = BBDraw.text(Color.WHITE, (n.days == 0 ? 16 : 28) * dp, true);
+            nt.setTextAlign(Paint.Align.CENTER);
+            c.drawText(n.days == 0 ? "TODAY" : String.valueOf(n.days), cx, cy + (n.days == 0 ? 6 : 9) * dp, nt);
+            if (n.days != 0) {
+                Paint dl = BBDraw.text(0xB8FFFFFF, 8 * dp, true);
+                dl.setLetterSpacing(0.25f);
+                dl.setTextAlign(Paint.Align.CENTER);
+                c.drawText(n.days == 1 ? "DAY" : "DAYS", cx, cy + 20 * dp, dl);
+            }
+            Paint nm = BBDraw.text(Color.WHITE, 12 * dp, true);
+            nm.setLetterSpacing(0.08f);
+            nm.setTextAlign(Paint.Align.CENTER);
+            c.drawText(BBDraw.fit(n.name.toUpperCase(), nm, w - 20 * dp), cx, h - 24 * dp, nm);
+            Paint sb = BBDraw.text(0x99FFFFFF, 10 * dp, false);
+            sb.setTextAlign(Paint.Align.CENTER);
+            c.drawText(BBDraw.fit(BBDraw.sub(n), sb, w - 20 * dp), cx, h - 9 * dp, sb);
         }
         BBDraw.maskRound(c, sc, w, h, 22 * dp);
     }
@@ -879,6 +1050,19 @@ public class ChartWidget extends BBWidget {
 for name, src in J.items():
     w(os.path.join(JAVA, name + '.java'), src)
 print('[bb] java written')
+
+# ---------------------------------------------------------------- background music (piano.mp3 sits next to index.html in the repo)
+try:
+    pubm = os.path.join(MAIN, 'assets', 'public')
+    os.makedirs(pubm, exist_ok=True)
+    found = glob.glob(os.path.join(ROOT, '*.mp3'))
+    for f in found:
+        shutil.copyfile(f, os.path.join(pubm, os.path.basename(f)))
+        print('[bb] music file copied:', os.path.basename(f), os.path.getsize(f), 'bytes')
+    if not found:
+        print('[bb] no piano.mp3 in the repo root, background music will be off in this build')
+except Exception as e:
+    print('[bb] music copy failed:', e)
 
 # ---------------------------------------------------------------- offline fonts (needs internet; falls back to online fonts)
 try:
