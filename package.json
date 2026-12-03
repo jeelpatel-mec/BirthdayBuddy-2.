@@ -1,6 +1,6 @@
 {
   "name": "birthdaybuddy",
-  "version": "1.9.0",
+  "version": "1.9.6",
   "private": true,
   "scripts": {
     "capacitor:sync:after": "python3 setup_android.py"

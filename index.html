@@ -130,6 +130,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nm b{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rb{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;margin-left:4px;border-radius:50%;background:rgba(255,92,122,.2);color:#FF8FA6}
 .star{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-block:-4px;background:transparent;border:0;color:#6F7190;border-radius:8px;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
+.star{position:relative}
+.star::before{content:"";position:absolute;inset:-9px -7px}
+.row .nm{overflow:visible}
 .star:active{transform:scale(.7)}
 .star.ed{color:#8F91AC}
 .star.on{color:var(--spark)}
@@ -365,6 +368,11 @@ textarea.in{height:84px;padding:12px 14px;resize:none;line-height:1.4}
 .wc .rowb{margin-top:0}
 .wc .btn{flex:1;height:42px;font-size:13.5px;box-shadow:none}
 .wc .nb{height:42px}
+.wc.one .wtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wc.one .wtop .in{width:auto;flex:0 1 210px;min-width:130px;max-width:68%}
+.wc.one p{margin:12px 0 12px;min-height:22px}
+.wc p.wsw{animation:wsw .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes wsw{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 .dact{display:flex;gap:10px;margin-top:14px}
 .dact button{flex:1;height:50px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-weight:600;font-size:15px;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
 .dact button:active{transform:scale(.95)}
@@ -989,6 +997,71 @@ html.lock #app .pill{animation-play-state:paused}
 /* 14. springy list: rows pop in out of a blur, one after another */
 .re .row.sp{animation:v52row .7s cubic-bezier(.2,.9,.25,1) backwards;animation-delay:calc(var(--j,0)*60ms + 80ms)}
 @keyframes v52row{from{opacity:0;transform:translateY(34px) scale(.94);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* ---- v57: birthday popup (opens on the day itself) ---- */
+html.bpo{overflow:hidden}
+.bp{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:max(12px,env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) max(12px,env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);overscroll-behavior:contain;touch-action:pan-x;-webkit-tap-highlight-color:transparent}
+.bp[hidden]{display:none}
+.bp-bg{position:absolute;inset:0;background:radial-gradient(560px 460px at 50% 36%,color-mix(in srgb,var(--h2) 50%,transparent),transparent 70%),radial-gradient(440px 340px at 100% 100%,color-mix(in srgb,var(--a2) 34%,transparent),transparent 70%),radial-gradient(420px 320px at 0% 100%,color-mix(in srgb,var(--a3) 22%,transparent),transparent 70%),rgba(9,7,22,.96)}
+.bp.go .bp-bg{animation:bpFade .5s ease-out both}
+.bp-rays{position:absolute;left:50%;top:36%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;background:repeating-conic-gradient(from 0deg,rgba(255,216,74,.17) 0 7deg,transparent 7deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 50%);mask-image:radial-gradient(circle,#000 0,transparent 50%);animation:bpSpin 70s linear infinite;pointer-events:none;will-change:transform}
+.bp-bl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bp-b{position:absolute;left:var(--x);bottom:-26vh;width:var(--s);height:calc(var(--s) * 1.22);border-radius:50% 50% 47% 47% / 56% 56% 44% 44%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.65) 0 8%,rgba(255,255,255,0) 30%),var(--c);box-shadow:inset -6px -8px 14px rgba(0,0,0,.2);opacity:var(--o);animation:bpRise var(--d) linear var(--w) infinite both;will-change:transform}
+.bp-b::before{content:"";position:absolute;left:50%;top:97%;width:0;height:0;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom:7px solid var(--c)}
+.bp-b::after{content:"";position:absolute;left:50%;top:calc(100% + 6px);width:1.5px;height:calc(var(--s) * .9);margin-left:-.75px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}
+.bp-pager{position:relative;z-index:2;display:flex;width:100%;max-width:420px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:0 0 auto}
+.bp-pager::-webkit-scrollbar{display:none}
+.bp-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;align-items:flex-start;padding:104px 16px 40px}
+.bp-card{position:relative;width:min(100%,348px);padding:80px 20px 20px;border-radius:30px;text-align:center;background:linear-gradient(165deg,color-mix(in srgb,var(--h1) 80%,#0D0B1A) 0%,color-mix(in srgb,var(--h2) 64%,#0D0B1A) 58%,color-mix(in srgb,var(--h3) 58%,#0D0B1A) 100%);border:1px solid rgba(255,255,255,.18);box-shadow:0 22px 40px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.24);transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .35s}
+.bp-slide:not(.cur) .bp-card{transform:scale(.9);opacity:.5}
+.bp-card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%);pointer-events:none}
+.bp-av{position:absolute;left:50%;top:-66px;width:132px;height:132px;margin-left:-66px}
+.bp-halo{position:absolute;inset:-28px;border-radius:50%;background:radial-gradient(circle,rgba(255,216,74,.55),rgba(255,92,154,.2) 52%,transparent 70%);animation:bpPulse 2.6s ease-in-out infinite;will-change:transform}
+.bp-ring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#FFD84A,#FF5C9A,#8F7BFF,#35E0C3,#FFD84A);animation:bpSpin 5s linear infinite;will-change:transform}
+.bp-ph{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:4px solid #1c1240;font-family:var(--font-display);font-weight:700;font-size:44px;color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.42)}
+.bp-hat{position:absolute;top:-34px;right:-2px;width:46px;height:54px;transform-origin:50% 100%;transform:rotate(16deg);animation:bpBob 2.2s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.bp-age{position:absolute;right:-8px;bottom:0;min-width:42px;height:42px;padding:0 7px;border-radius:21px;display:grid;place-items:center;background:linear-gradient(135deg,#FFE066,#FF9F43);color:#3A1D00;font:800 20px/1 var(--font-display);box-shadow:0 8px 16px rgba(0,0,0,.35),0 0 0 3px #1c1240}
+.bp-age.em{font-size:20px}
+.bp-sp{position:absolute;width:var(--z);height:var(--z);left:var(--x);top:var(--y);background:#FFE9A0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:bpTw 1.9s ease-in-out var(--w) infinite;pointer-events:none}
+.bp-card .kick{position:relative}
+.bp-t{position:relative;margin:12px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(25px,8.2vw,32px);line-height:1.1;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 22px rgba(255,216,74,.5)}
+.bp-w{display:inline-block;white-space:nowrap}
+.bp-l{display:inline-block}
+.bp-n{position:relative;margin:8px 0 2px;font-family:var(--font-display);font-weight:700;font-size:clamp(21px,6.6vw,27px);line-height:1.12;letter-spacing:-.01em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bp-s{position:relative;margin:0;font-size:14.5px;font-weight:500;color:rgba(255,255,255,.82)}
+.bp-card .acts{position:relative;margin-top:18px}
+.bp-card .btn{white-space:nowrap;padding:0 12px;font-size:14px}
+@media (max-width:350px){.bp-card{padding-left:14px;padding-right:14px}.bp-card .btn{gap:6px}}
+.bp-dots{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;min-height:10px;margin-top:6px;color:rgba(255,255,255,.75);font-size:13px;font-weight:600}
+.bp-dots button{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.35);transition:width .3s,background .3s}
+.bp-dots button::after{content:"";position:absolute;inset:-12px -4px}
+.bp-dots button.on{width:22px;background:#fff}
+.bp-close{position:relative;z-index:2;margin-top:14px;height:44px;padding:0 28px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font:600 14.5px var(--font-body);cursor:pointer}
+/* the reveal: the card springs in, then every piece pops in turn */
+.bp.go .bp-pager{animation:bpCard .85s cubic-bezier(.2,1.2,.3,1) .05s both}
+.bp.go .bp-dots,.bp.go .bp-close{animation:bpUp .5s 1.15s both}
+.bp-slide.on .bp-av{animation:bpPop .8s cubic-bezier(.2,1.5,.4,1) .15s both}
+.bp-slide.on .bp-card .kick{animation:bpUp .5s .4s both}
+.bp-slide.on .bp-l{animation:bpLetter .7s cubic-bezier(.2,1.7,.4,1) calc(.55s + var(--i) * .04s) both}
+.bp-slide.on .bp-n{animation:bpUp .6s 1.05s both}
+.bp-slide.on .bp-s{animation:bpUp .6s 1.2s both}
+.bp-slide.on .bp-card .acts{animation:bpUp .6s 1.35s both}
+.bp-slide.on .bp-age{animation:bpPop .6s cubic-bezier(.2,1.8,.4,1) 1.1s both}
+.bp.out .bp-pager{animation:bpOut .32s ease-in both}
+.bp.out .bp-bg,.bp.out .bp-rays,.bp.out .bp-bl,.bp.out .bp-dots,.bp.out .bp-close{animation:bpFadeOut .3s ease-in both}
+@keyframes bpFade{from{opacity:0}to{opacity:1}}
+@keyframes bpFadeOut{to{opacity:0}}
+@keyframes bpCard{0%{opacity:0;transform:translateY(70px) scale(.7) rotate(-3deg)}100%{opacity:1;transform:none}}
+@keyframes bpOut{to{opacity:0;transform:translateY(26px) scale(.9)}}
+@keyframes bpPop{0%{opacity:0;transform:translateY(34px) scale(.2) rotate(-25deg)}100%{opacity:1;transform:none}}
+@keyframes bpUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+@keyframes bpLetter{0%{opacity:0;transform:translateY(24px) scale(.4) rotate(-14deg)}100%{opacity:1;transform:none}}
+@keyframes bpSpin{to{transform:rotate(360deg)}}
+@keyframes bpPulse{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+@keyframes bpBob{0%,100%{transform:rotate(12deg) translateY(0)}50%{transform:rotate(22deg) translateY(-3px)}}
+@keyframes bpTw{0%,100%{opacity:.12;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(40deg)}}
+@keyframes bpRise{0%{transform:translate3d(0,0,0) rotate(-5deg)}20%{transform:translate3d(12px,-30vh,0) rotate(5deg)}40%{transform:translate3d(-10px,-60vh,0) rotate(-4deg)}60%{transform:translate3d(14px,-90vh,0) rotate(4deg)}80%{transform:translate3d(-8px,-120vh,0) rotate(-3deg)}100%{transform:translate3d(10px,-150vh,0) rotate(4deg)}}
+@media (max-height:640px){.bp-slide{padding-top:86px}.bp-card{padding-top:66px}.bp-av{width:108px;height:108px;margin-left:-54px;top:-54px}.bp-ph{font-size:36px}.bp-hat{width:38px;height:45px;top:-28px}.bp-t{margin-top:8px}.bp-card .acts{margin-top:14px}.bp-close{margin-top:10px}}
+@media (max-height:520px){.bp-slide{padding-top:70px;padding-bottom:24px}.bp-card{padding-top:52px;padding-bottom:14px}.bp-av{width:88px;height:88px;margin-left:-44px;top:-44px}.bp-hat{display:none}.bp-t{font-size:22px}.bp-n{font-size:19px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1227,6 +1300,7 @@ function yr4(s) {
   if (String(s).length === 2) y = y > (NOW.getFullYear() % 100) ? 1900 + y : 2000 + y;
   return (y >= 1900 && y <= NOW.getFullYear()) ? y : null;
 }
+function lpYear(m, d, y) { return (y && m === 2 && d === 29 && !isLeap(y)) ? null : y; }
 function dayOk(m, d) { return m >= 1 && m <= 12 && d >= 1 && d <= new Date(2000, m, 0).getDate(); }
 /* Finds one date inside text. Day comes before month for numbers (14/03). Returns {month, day, year, rest} or null. */
 function parseDateBit(s) {
@@ -1256,7 +1330,7 @@ function parseList(text) {
     var d = parseDateBit(raw.replace(/^\s*\d+[.)]\s+/, ''));
     var name = d ? d.rest.replace(/\b(birthday|bday|b'day|dob|born)\b/gi, ' ').replace(/[\t|:,–—\-•*()\[\]]+/g, ' ').replace(/\s+/g, ' ').trim() : '';
     if (!d || !/[A-Za-zÀ-ɏऀ-ॿ]/.test(name)) { bad.push(raw); return; }
-    list.push({ id: impId(), name: name.slice(0, 40), month: d.month, day: d.day, year: d.year, type: 'birthday', relation: 'Friend' });
+    list.push({ id: impId(), name: name.slice(0, 40), month: d.month, day: d.day, year: lpYear(d.month, d.day, d.year), type: 'birthday', relation: 'Friend' });
   });
   return { list: list, bad: bad };
 }
@@ -1313,6 +1387,7 @@ function parseVcf(text) {
     else { var db = parseDateBit(b); if (db) { mo = db.month; d = db.day; y = db.year; } }
     if (!dayOk(mo, d)) return;
     if (y !== null && (y < 1900 || y > NOW.getFullYear())) y = null;
+    y = lpYear(mo, d, y);
     res.push({ id: impId(), name: c.name.slice(0, 40), month: mo, day: d, year: y, type: 'birthday', relation: 'Friend', phone: c.phone, photo: c.photo });
   });
   return { list: res, total: total };
@@ -1793,6 +1868,7 @@ function readDate() {
   if (!d || !m) msg = 'Pick a day and month.';
   else if (d < 1 || d > new Date(2000, m, 0).getDate()) msg = 'That month does not have ' + d + ' days.';
   else if (yy !== null && (isNaN(yy) || yy < 1900 || yy > NOW.getFullYear())) msg = 'Year should be between 1900 and ' + NOW.getFullYear() + ', or leave it empty.';
+  else if (yy !== null && m === 2 && d === 29 && !isLeap(yy)) msg = '29 February only exists in leap years, and ' + yy + ' is not one. Change the year or leave it empty.';
   return { d: d, m: m, y: yy, msg: msg };
 }
 function preview() {
@@ -1934,7 +2010,7 @@ $('shx').addEventListener('click', closeAdd);
 form.addEventListener('input', function (e) {
   if (e.target.id === 'f-day' || e.target.id === 'f-year') e.target.value = e.target.value.replace(/\D/g, '');
   e.target.classList.remove('bad');
-  if (e.target.id === 'f-name') $('e-name').textContent = '';
+  if (e.target.id === 'f-name' || e.target.id === 'f-day' || e.target.id === 'f-mon' || e.target.id === 'f-year') $('e-name').textContent = '';
   clearDateErr();
   preview();
 });
@@ -1951,6 +2027,10 @@ form.addEventListener('submit', function (e) {
   $('e-date').textContent = dt.msg;
   ['f-day', 'f-mon', 'f-year'].forEach(function (i) { $(i).classList.toggle('bad', !!dt.msg); });
   if (!name || dt.msg) { SFX.play('err'); (!name ? $('f-name') : $('f-day')).focus(); return; }
+  if (!editId && P().some(function (x) { return pkey(x) === pkey({ name: name, month: dt.m, day: dt.d }); })) {
+    $('e-name').textContent = 'Already saved with this date. Open it from the list to change it.';
+    $('f-name').classList.add('bad'); SFX.play('err'); $('f-name').focus(); return;
+  }
   var orig = editId ? findP(editId) : null;
   var np = { id: (orig && !orig.example) ? editId : ('u' + Date.now()), name: name, type: fm.type, relation: fm.relation, month: dt.m, day: dt.d, year: dt.y, lead: parseInt(fm.lead, 10), lead2: parseInt(fm.lead2, 10), fav: fm.fav, fx: fm.fx, fy: fm.fy, phone: $('f-phone').value.trim(), photo: fm.photo, note: $('f-note').value.trim(), example: false };
   if (np.lead2 === np.lead || !(np.lead2 >= 0)) np.lead2 = -1;
@@ -1968,6 +2048,7 @@ form.addEventListener('submit', function (e) {
 });
 
 /* ---- reminders ---- */
+var APP_VER = '1.9.6';
 var NATIVE = false;
 try { NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) {}
 var plugC = {};
@@ -1991,7 +2072,15 @@ function queueSync() {
   clearTimeout(schedT);
   schedT = setTimeout(function () { try { schedAll(); } catch (e) {} try { pushWidgets(); } catch (e) {} }, 700);
 }
-var NCH = { id: 'bb', name: 'Birthday reminders', importance: 4, visibility: 1 };
+/* "bb2" plays the soft bell in res/raw/bb_chime.ogg. Android keeps a channel's sound for good, so the old silent "bb" channel is removed once. */
+var NCH = { id: 'bb2', name: 'Birthday reminders', description: 'Birthday and anniversary reminders', importance: 4, visibility: 1, sound: 'bb_chime.ogg', vibration: true, lights: true, lightColor: '#7C5CFF' }, chOld = false;
+function ensureChannel(L) {
+  return L.createChannel(NCH).then(function () {}, function () {}).then(function () {
+    if (chOld) return;
+    chOld = true;
+    try { return L.deleteChannel({ id: 'bb' }).then(function () {}, function () {}); } catch (e) {}
+  });
+}
 var schedInfo = null, schedBusy = false, schedAgain = false, exSt = 'na';
 function reminderList() {
   var t = SET.time.split(':'), hh = +t[0], mm = +t[1], nowD = new Date(), nowT = nowD.getTime(), y0 = nowD.getFullYear(), out = [];
@@ -2039,8 +2128,8 @@ function schedAll() {
       var list = SET.on ? reminderList() : [];
       schedInfo = { n: list.length, next: list[0] ? { name: list[0].name, at: list[0].at.getTime() } : null, off: !SET.on };
       if (!list.length) return null;
-      var items = list.map(function (x, i) { return { id: i + 1, title: 'BirthdayBuddy', body: x.body, schedule: { at: x.at, allowWhileIdle: true }, channelId: 'bb', smallIcon: 'ic_stat_bb' }; });
-      return L.createChannel(NCH).then(function () {}, function () {}).then(function () { return L.schedule({ notifications: items }); });
+      var items = list.map(function (x, i) { return { id: i + 1, title: 'BirthdayBuddy', body: x.body, schedule: { at: x.at, allowWhileIdle: true }, channelId: NCH.id, sound: NCH.sound, smallIcon: 'ic_stat_bb', extra: { bb: 1 } }; });
+      return ensureChannel(L).then(function () { return L.schedule({ notifications: items }); });
     });
   }).then(done, function () { schedInfo = { n: 0, err: true }; done(); });
 }
@@ -2054,8 +2143,8 @@ function testNote() {
   if (!NATIVE || !L) { toast('The test works in the installed app'); return; }
   L.checkPermissions().then(function (r) {
     if (r.display !== 'granted') { toast('Allow notifications first'); return null; }
-    return L.createChannel(NCH).then(function () {}, function () {}).then(function () {
-      return L.schedule({ notifications: [{ id: 99999, title: 'BirthdayBuddy', body: 'Test reminder. Your reminders are working 🎉', schedule: { at: new Date(Date.now() + 8000), allowWhileIdle: true }, channelId: 'bb', smallIcon: 'ic_stat_bb' }] });
+    return ensureChannel(L).then(function () {
+      return L.schedule({ notifications: [{ id: 99999, title: 'BirthdayBuddy', body: 'Test reminder. Your reminders are working 🎉', schedule: { at: new Date(Date.now() + 8000), allowWhileIdle: true }, channelId: NCH.id, sound: NCH.sound, smallIcon: 'ic_stat_bb' }] });
     }).then(function () { toast('Test sent. It shows up in about 8 seconds'); });
   }).catch(function () { toast('Could not send the test'); });
 }
@@ -2097,6 +2186,7 @@ function pushWidgets() {
 }
 function backClose() {
   if (PL.on) { if (PL.mode !== 'unlock' && PL.cancel) PL.cancel(); else if (PL.forgot) plForgotView(false); return true; }
+  if (typeof BP !== 'undefined' && BP.open) { bpClose(); return true; }
   var cp = document.getElementById('cardpv');
   if (cp) { var cb = cp.querySelector('#cpclose'); if (cb) cb.click(); else cp.remove(); return true; }
   var order = [[sheet, closeAdd], [psheet, closeProf], [rsheet, closeRem], [dsheet, closeDet], [isheet, closeIns], [ssheet, closeSet], [csheet, closeCal]];
@@ -2168,7 +2258,7 @@ function healthHtml() {
     : exSt === 'granted' ? '<div class="opt"><div><b>Exact timing</b><small>Allowed. Reminders arrive on time</small></div></div>' : '';
   return '<div class="rh" style="--c:#4FB6FF"><i></i>Reminder health</div><div class="card">' + ex +
     '<div class="opt"><div style="min-width:0"><b>Scheduled</b><small id="rsched">' + esc(schedText()) + '</small></div></div>' +
-    '<div class="opt"><div><b>Test it</b><small>Sends a notification in 8 seconds</small></div><button type="button" class="nb" id="ntest">Send test</button></div>' +
+    '<div class="opt"><div><b>Test it</b><small>Sends a notification with the new chime in 8 seconds</small></div><button type="button" class="nb" id="ntest">Send test</button></div>' +
     '<details class="tips" id="rtips"><summary>Not getting reminders?</summary><ol>' +
     '<li><b>Battery:</b> open phone Settings, Apps, BirthdayBuddy, Battery, then choose <b>Unrestricted</b> (or No restrictions).</li>' +
     '<li><b>Autostart:</b> on Xiaomi, Oppo, Vivo, Realme, OnePlus and Samsung phones, also allow <b>Autostart</b> or <b>Run in background</b> for BirthdayBuddy.</li>' +
@@ -2214,7 +2304,7 @@ function renderRem() {
   else h += '<div class="card"><div class="opt"><small>No upcoming reminders.</small></div></div>';
   var off = all.filter(function (p) { return leadsOf(p).length === 0; });
   if (off.length) h += '<p class="hint">' + off.length + (off.length === 1 ? ' person has' : ' people have') + ' reminders turned off: ' + esc(off.map(function (p) { return p.name; }).join(', ')) + '.</p>';
-  h += '<p class="hint">' + (NATIVE ? 'Reminders arrive as phone notifications at your chosen time, even when the app is closed.' : 'Reminders appear in the app and as a pop-up if you allow notifications. They only work while BirthdayBuddy is open, because a web page cannot wake your phone in the background.') + '</p>';
+  h += '<p class="hint">' + (NATIVE ? (ns === 'denied' ? 'Reminders are paused because notifications are blocked. Turn them on for BirthdayBuddy in your phone Settings.' : 'Reminders arrive as phone notifications at your chosen time, even when the app is closed.') : 'Reminders appear in the app and as a pop-up if you allow notifications. They only work while BirthdayBuddy is open, because a web page cannot wake your phone in the background.') + '</p>';
   $('rbody').innerHTML = h;
 }
 var rsheet = $('rsheet');
@@ -2453,10 +2543,10 @@ function icsText() {
   var n = 0;
   PEOPLE.filter(function (p) { return !p.example; }).forEach(function (p0) {
     var p = enrich(p0), o = nextOcc(p.month, p.day, NOW), y = o.year;
-    var d = new Date(Date.UTC(y, p.month - 1, p.day)), e = new Date(d.getTime() + MS);
+    var d = new Date(o.ts), e = new Date(d.getTime() + MS), lpd = p.month === 2 && p.day === 29;
     function ymd(x) { return x.getUTCFullYear() + String(x.getUTCMonth() + 1).padStart(2, '0') + String(x.getUTCDate()).padStart(2, '0'); }
     var lead = typeof p.lead === 'number' ? p.lead : SET.dl, an = p.type === 'anniversary';
-    L.push('BEGIN:VEVENT', 'UID:' + String(p.id).replace(/[^\w-]/g, '') + '@birthdaybuddy', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(d), 'DTEND;VALUE=DATE:' + ymd(e), 'RRULE:FREQ=YEARLY', 'TRANSP:TRANSPARENT',
+    L.push('BEGIN:VEVENT', 'UID:' + String(p.id).replace(/[^\w-]/g, '') + '@birthdaybuddy', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(d), 'DTEND;VALUE=DATE:' + ymd(e), lpd ? 'RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1' : 'RRULE:FREQ=YEARLY', 'TRANSP:TRANSPARENT',
       'SUMMARY:' + icsEsc((an ? '\uD83D\uDC8D ' : '\uD83C\uDF82 ') + p.name + (an ? "'s anniversary" : "'s birthday")));
     if (p.note) L.push('DESCRIPTION:' + icsEsc(p.note));
     var als = [lead]; if (p.lead2 >= 0 && p.lead2 !== lead) als.push(p.lead2);
@@ -2476,24 +2566,30 @@ function stampBackup() { SET.lastBackup = Date.now(); saveSet(); }
 /* ---- google sign-in, profile and cloud backup ---- */
 var psheet = $('psheet'), GD = 'https://www.googleapis.com/drive/v3/files', GU = 'https://www.googleapis.com/upload/drive/v3/files', BKN = 'birthdaybuddy-backup.json';
 var gaBusy = false, pArm = false, pArmT = 0;
+var BB_GCID = /*BB_GCID*/null, BB_SHA1 = 'B8:05:1B:BD:DE:18:82:55:30:81:2F:72:4B:64:01:49:91:9E:D3:CD', GA_KEY = 'bb_ga_try', gaWatch = 0;
+function gaMark(on) { try { if (on) localStorage.setItem(GA_KEY, String(Date.now())); else localStorage.removeItem(GA_KEY); } catch (e) {} }
 var GLOGO = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function realPeople() { return PEOPLE.filter(function (p) { return !p.example; }); }
 function pkey(c) { return String(c.name).toLowerCase() + '|' + c.month + '|' + c.day; }
 function gaPlug() { return plug('GoogleAuth'); }
 function gaErr(e) {
-  var raw = String((e && (e.message || e.errorMessage || e.error)) || (e && typeof e.code === 'string' ? e.code : '') || (typeof e === 'string' ? e : '')).trim(), low = raw.toLowerCase(), o = { text: '', cancel: false, login: false };
-  if (e && e.code === 'noplugin') o.text = 'Google sign-in is not part of this build. Install the newest APK.';
-  else if (e && (e.code === 'nologin' || e.code === 'auth')) { o.text = 'Please sign in with Google again.'; o.login = true; }
-  else if (e && e.code === 'net') o.text = 'No internet right now. It will try again later.';
-  else if (e && e.code === 'http') o.text = e.status === 403 ? 'Google Drive said no (403). Turn on the Google Drive API in Google Cloud, then sign in again and allow Drive access.' : e.status === 404 ? 'Google Drive could not find the backup (404).' : 'Google Drive error (' + e.status + ').';
+  var code = (e && e.code != null && typeof e.code !== 'object') ? String(e.code) : '';
+  var msg = String((e && (e.message || e.errorMessage || e.error)) || (typeof e === 'string' ? e : '')).trim();
+  var raw = msg || code, low = (msg + ' ' + code).toLowerCase(), o = { text: '', cancel: false, login: false };
+  if (code === 'noplugin') o.text = 'Google sign-in is not part of this build. Install the newest APK.';
+  else if (code === 'nologin' || code === 'auth') { o.text = 'Please sign in with Google again.'; o.login = true; }
+  else if (code === 'net') o.text = 'No internet right now. It will try again later.';
+  else if (code === 'http') o.text = e.status === 403 ? 'Google Drive said no (403). Turn on the Google Drive API in Google Cloud, then sign in again and allow Drive access.' : e.status === 404 ? 'Google Drive could not find the backup (404).' : 'Google Drive error (' + e.status + ').';
   else if (e === 0) o.text = 'The backup file in Google Drive could not be read. Tap Back up now to replace it.';
   else if (/unimplemented|not implemented|not available on/.test(low)) o.text = 'Google sign-in is not part of this build. Install the newest APK.';
-  else if (/12501|cancel|closed_by_user|popup_closed/.test(low)) o.cancel = true;
-  else if (/userloggedout|logged out|sign.?in required|not signed/.test(low)) { o.text = 'Please sign in with Google again.'; o.login = true; }
-  else if (/(^|\D)10(\D|$)|developer_error/.test(low)) o.text = 'Google setup does not match (code 10). The app key (SHA-1) or the Web client ID in Google Cloud is not the one this app uses.';
-  else if (/12500/.test(low)) o.text = 'Google sign-in failed (12500). Check the OAuth consent screen and add your Gmail as a Test user.';
-  else if (/failed to fetch|network|timeout|unable to resolve|^7\b/.test(low)) o.text = 'No internet right now. It will try again later.';
-  else o.text = 'Something went wrong' + (raw ? ' (' + raw.slice(0, 90) + ')' : '') + '.';
+  else if (code === '12501' || code === '16' || /12501|cancel|closed_by_user|popup_closed/.test(low)) o.cancel = true;
+  else if (code === '12502') o.text = 'Google sign-in is already open. Wait a moment, then try again.';
+  else if (code === '1' || code === '2' || code === '3') o.text = 'Google Play services is missing, too old or turned off on this phone (code ' + code + '). Update it in the Play Store, then try again.';
+  else if (code === '4' || /userloggedout|logged out|sign.?in required|not signed/.test(low)) { o.text = 'Please sign in with Google again.'; o.login = true; }
+  else if (code === '10' || /(^|\D)10(\D|$)|developer_error/.test(low)) o.text = 'Google setup does not match (code 10). In Google Cloud the Android client needs package com.birthdaybuddy.app and SHA-1 ' + BB_SHA1 + ', and google_client_id.txt must hold the Web client ID.';
+  else if (code === '12500' || /12500/.test(low)) o.text = 'Google sign-in failed (12500). Check the OAuth consent screen and add your Gmail as a Test user.';
+  else if (code === '7' || code === '17' || /failed to fetch|network|timeout|unable to resolve/.test(low)) o.text = 'No internet right now. It will try again later.';
+  else o.text = 'Something went wrong' + (raw ? ' (' + raw.slice(0, 90) + (code && raw !== code ? ', code ' + code : '') + ')' : '') + '.';
   return o;
 }
 async function gTok() {
@@ -2637,17 +2733,24 @@ async function gaSignIn() {
   var G = gaPlug();
   if (!NATIVE || !G) { toast(NATIVE ? 'Google sign-in is missing in this build. Install the newest APK.' : 'Google sign-in works in the installed Android app'); return; }
   if (gaBusy || CL.busy) return;
+  if (BB_GCID === false) { CL.err = 'Setup is not finished: this build has no Web client ID. In GitHub open google_client_id.txt, paste your Web client ID, commit, wait for the new APK and install it.'; renderProf(); return; }
   gaBusy = true; CL.err = ''; CL.relogin = false; renderProf();
+  gaMark(1);
+  clearTimeout(gaWatch);
+  gaWatch = setTimeout(function () { if (gaBusy) { gaBusy = false; CL.err = 'Google did not answer. Tap Continue with Google to try again.'; renderProf(); } }, 300000);
   var u;
   try { u = await G.signIn(); }
   catch (e) {
-    gaBusy = false;
+    clearTimeout(gaWatch); gaMark(0); gaBusy = false;
     var r = gaErr(e);
     CL.err = r.cancel ? '' : r.text; renderProf();
     if (r.cancel) toast('Sign-in cancelled');
     return;
   }
-  gaBusy = false;
+  clearTimeout(gaWatch); gaMark(0); gaBusy = false;
+  gaFinish(u);
+}
+function gaFinish(u) {
   var email = String(u && u.email || '');
   if (!email) { CL.err = 'Google did not return an email address. Please try again.'; renderProf(); return; }
   var a = u.authentication || {};
@@ -2655,6 +2758,7 @@ async function gaSignIn() {
   var oldId = ACC && ACC.id;
   ACC = { id: String(u.id || email), email: email, name: String(u.name || u.givenName || '').slice(0, 60), first: String(u.givenName || '').slice(0, 20), url: String(u.imageUrl || ''), pic: '' };
   if (oldId && oldId === ACC.id) { /* same account signing in again keeps its sync state */ } else { CL.mt = ''; CL.dirty = false; CL.last = 0; CL.n = 0; }
+  CL.err = '';
   accSave(); clSave();
   if (!SET.name && ACC.first) { SET.name = ACC.first.slice(0, 20); saveSet(); }
   render(false); renderProf(); accPic();
@@ -2813,11 +2917,11 @@ function renderSet() {
     return '<button type="button" class="ftc' + (SET.ft === f.id ? ' on' : '') + '" data-ft="' + f.id + '" role="radio" aria-checked="' + (SET.ft === f.id) + '"><span style="font-family:' + f.f + '">Happy Birthday</span><small>' + f.name + '</small></button>';
   }).join('') + '</div>';
   h += '<div class="rh" style="--c:#4FB6FF"><i></i>Your data</div><div class="card" style="padding-bottom:14px">' +
-    '<div style="padding-top:10px"><b style="font-size:15px">Add to your calendar</b><small style="color:var(--muted);font-size:12.5px;display:block">Yearly events with your reminder time. Open the file on your phone and its calendar app will alert you even when this page is closed.</small><div class="rowb"><button type="button" class="nb" id="sics">Export calendar file (.ics)</button></div></div>' +
+    '<div style="padding-top:10px"><b style="font-size:15px">Add to your calendar</b><small style="color:var(--muted);font-size:12.5px;display:block">Yearly events with your reminder time. Open the file on your phone and its calendar app will alert you even when ' + (NATIVE ? 'BirthdayBuddy' : 'this page') + ' is closed.</small><div class="rowb"><button type="button" class="nb" id="sics">Export calendar file (.ics)</button></div></div>' +
     '<div class="sep"></div><div class="opt" style="min-height:0"><div><b class="dng">Delete all my data</b><small>' + (ACC ? 'Removes people and photos from this phone. Your Google backup is kept' : 'Removes saved people and photos') + '</small></div><button type="button" class="nb dng' + (armed ? ' arm' : '') + '" id="sclr">' + (armed ? 'Tap to confirm' : 'Delete') + '</button></div></div>';
   h += importHtml();
   h += '<p class="hint">' + (NATIVE ? (ACC ? 'Your birthdays are saved on this phone and backed up automatically to your Google account.' : 'Your birthdays stay on this phone until you sign in with Google. Sign in from your profile to back them up.') : 'Your birthdays stay in this browser only. They are not sent anywhere, so clearing browser data removes them.') + '</p>' +
-    '<p class="hint" style="text-align:center;margin-bottom:10px">BirthdayBuddy \u00B7 version 1</p>';
+    '<p class="hint" style="text-align:center;margin-bottom:10px">BirthdayBuddy \u00B7 version ' + APP_VER + '</p>';
   var keep = ssheet.querySelector('.sh-body'), st = keep ? keep.scrollTop : 0;
   $('sbody').innerHTML = h;
   keep.scrollTop = st;
@@ -2848,7 +2952,7 @@ function cleanPerson(p) {
   var y = parseInt(p.year, 10), ld = parseInt(p.lead, 10), ld2 = parseInt(p.lead2, 10);
   return {
     id: String(p.id || ('u' + Date.now() + Math.floor(Math.random() * 1000))).replace(/[^\w-]/g, '').slice(0, 24) || ('u' + Date.now()), name: name, month: m, day: d,
-    year: (y >= 1900 && y <= NOW.getFullYear()) ? y : null,
+    year: (y >= 1900 && y <= NOW.getFullYear()) ? lpYear(m, d, y) : null,
     type: p.type === 'anniversary' ? 'anniversary' : 'birthday',
     relation: ['Family', 'Friend', 'Colleague', 'Other'].indexOf(p.relation) !== -1 ? p.relation : 'Other',
     lead: (ld >= -1 && ld <= 30) ? ld : 1, lead2: (ld2 >= 0 && ld2 <= 30 && ld2 !== ld) ? ld2 : -1, fav: !!p.fav,
@@ -2990,22 +3094,169 @@ function playAvatar(row, cb) {
 function confetti(cx, cy) {
   if (typeof V52 !== 'undefined') V52.celebrate(cx, cy);
 }
+/* ---- v57: birthday popup. Opens once a day when someone's day is today, and again when a reminder is tapped ---- */
+var BP = { el: null, open: false, at: 0, t: 0, idx: 0, n: 0, raf: 0 };
+var BP_COLS = ['#FF5C9A', '#8F7BFF', '#35E0C3', '#FFD84A', '#4FB6FF', '#FF8A4A'];
+function bpToday() { return P().map(enrich).filter(function (p) { return p.days === 0; }); }
+function bpBusy() {
+  if (BP.open || PL.on || document.hidden || document.getElementById('cardpv')) return true;
+  return [sheet, psheet, rsheet, dsheet, isheet, ssheet, csheet].some(function (s) { return s && s.classList.contains('open'); });
+}
+function bpHat(an) {
+  return an
+    ? '<svg class="bp-hat" viewBox="0 0 48 58" aria-hidden="true"><path d="M24 50S4 37 4 22a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 15-20 28-20 28z" fill="#FF5C9A"/><path d="M12 20a6 6 0 0 1 6-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>'
+    : '<svg class="bp-hat" viewBox="0 0 48 58" aria-hidden="true"><path d="M24 7 44 52H4z" fill="#FFC53D"/><path d="M15 34 33 27M10.5 44.5 38 35" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".9"/><circle cx="24" cy="7" r="5.4" fill="#FF5C9A"/><rect x="2" y="50" width="44" height="6.5" rx="3.2" fill="#8F7BFF"/></svg>';
+}
+function bpSlide(p, i, n) {
+  var an = p.type === 'anniversary', yrs = p.year ? p.occYear - p.year : 0, li = 0;
+  var title = (an ? ['Happy', 'Anniversary!'] : ['Happy', 'Birthday!']).map(function (w) {
+    return '<span class="bp-w" aria-hidden="true">' + w.split('').map(function (c) { return '<span class="bp-l" style="--i:' + (li++) + '">' + c + '</span>'; }).join('') + '</span>';
+  }).join(' ');
+  var bits = [ageText(p)];
+  if (!an) bits.push(zodiacSym(p.month, p.day) + ' ' + zodiac(p.month, p.day));
+  var sp = [[10, 17, 11, 0], [86, 12, 9, .5], [92, 46, 12, 1.1], [5, 58, 8, .8], [80, 88, 10, .3], [16, 90, 12, 1.4]].map(function (s) {
+    return '<i class="bp-sp" style="--x:' + s[0] + '%;--y:' + s[1] + '%;--z:' + s[2] + 'px;--w:' + s[3] + 's"></i>';
+  }).join('');
+  return '<section class="bp-slide" role="group" aria-label="' + (i + 1) + ' of ' + n + '"><div class="bp-card">' +
+    '<div class="bp-av"><i class="bp-halo"></i><i class="bp-ring"></i><div class="bp-ph" style="' + avAttr(p) + '">' + (p.photo ? '' : esc(initials(p.name))) + '</div>' + bpHat(an) +
+    (yrs > 0 ? '<b class="bp-age" aria-hidden="true">' + yrs + '</b>' : '<b class="bp-age em" aria-hidden="true">' + (an ? '💞' : '🎂') + '</b>') + '</div>' + sp +
+    '<span class="kick">' + ic('sparkle', 14) + 'Today</span>' +
+    '<h2 class="bp-t" aria-label="' + (an ? 'Happy Anniversary!' : 'Happy Birthday!') + '">' + title + '</h2>' +
+    '<p class="bp-n">' + esc(p.name) + '</p>' +
+    '<p class="bp-s">' + esc(bits.filter(Boolean).join(' · ')) + '</p>' +
+    '<div class="acts"><a class="btn" href="' + waLink(p) + '" target="_blank" rel="noopener">' + ic('chat', 18) + 'Send wish</a>' +
+    '<button type="button" class="btn ghost" data-bpd="' + esc(p.id) + '">' + ic('gift', 18) + 'Details</button></div>' +
+    '</div></section>';
+}
+function bpDots() {
+  var d = BP.el && BP.el.querySelector('.bp-dots');
+  if (!d) return;
+  if (BP.n < 2) { d.innerHTML = ''; return; }
+  if (BP.n > 8) { d.textContent = (BP.idx + 1) + ' / ' + BP.n; return; }
+  var h = '';
+  for (var i = 0; i < BP.n; i++) h += '<button type="button" data-bpi="' + i + '" aria-label="Show ' + (i + 1) + ' of ' + BP.n + '"' + (i === BP.idx ? ' class="on" aria-current="true"' : '') + '></button>';
+  d.innerHTML = h;
+}
+function bpSet(i) {
+  if (!BP.el || i === BP.idx || i < 0 || i >= BP.n) return;
+  var sl = BP.el.querySelectorAll('.bp-slide');
+  if (sl[BP.idx]) sl[BP.idx].classList.remove('cur', 'on');
+  BP.idx = i;
+  if (sl[i]) { sl[i].classList.remove('on'); void sl[i].offsetWidth; sl[i].classList.add('cur', 'on'); }
+  bpDots();
+  try { if (SET.hap !== false && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(10); } catch (e) {}
+}
+function bpGo(i) {
+  var pg = BP.el && BP.el.querySelector('.bp-pager');
+  if (!pg) return;
+  i = Math.max(0, Math.min(BP.n - 1, i));
+  try { pg.scrollTo({ left: i * pg.clientWidth, behavior: 'smooth' }); } catch (e) { pg.scrollLeft = i * pg.clientWidth; }
+}
+function bpBind(el) {
+  el.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('.bp-close')) { bpClose(); return; }
+    var d = t.closest('[data-bpd]');
+    if (d) { var id = d.getAttribute('data-bpd'); bpClose(); openDet(id); return; }
+    var g = t.closest('[data-bpi]');
+    if (g) { bpGo(+g.getAttribute('data-bpi')); return; }
+    if (!t.closest('.bp-card') && !t.closest('.bp-dots')) bpClose();
+  });
+  el.addEventListener('scroll', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('bp-pager') || BP.raf) return;
+    BP.raf = requestAnimationFrame(function () {
+      BP.raf = 0;
+      var pg = e.target;
+      if (pg.clientWidth) bpSet(Math.round(pg.scrollLeft / pg.clientWidth));
+    });
+  }, true);
+}
+function bpOpen(list) {
+  if (BP.open || !list || !list.length) return;
+  clearTimeout(BP.t);
+  BP.open = true; BP.at = Date.now(); BP.idx = 0; BP.n = list.length;
+  var el = BP.el;
+  if (!el) {
+    el = BP.el = document.createElement('div');
+    el.id = 'bp'; el.className = 'bp'; el.hidden = true;
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Today’s celebration');
+    document.body.appendChild(el);
+    bpBind(el);
+  }
+  var low = false;
+  try { low = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2; } catch (e) {}
+  var loons = '', nb = low ? 5 : 9, k;
+  for (k = 0; k < nb; k++) {
+    var s = 34 + ((k * 17) % 30);
+    loons += '<i class="bp-b" style="--x:' + (4 + ((k * 37) % 88)) + '%;--s:' + s + 'px;--c:' + BP_COLS[k % BP_COLS.length] + ';--d:' + (9 + (k * 5) % 6) + 's;--w:' + (k * 0.28).toFixed(2) + 's;--o:' + (k % 3 === 1 ? '.55' : '.92') + '"></i>';
+  }
+  el.innerHTML = '<div class="bp-bg"></div>' + (low ? '' : '<div class="bp-rays" aria-hidden="true"></div>') + '<div class="bp-bl" aria-hidden="true">' + loons + '</div>' +
+    '<div class="bp-pager">' + list.map(function (p, i) { return bpSlide(p, i, list.length); }).join('') + '</div>' +
+    '<div class="bp-dots"></div><button type="button" class="bp-close">Close</button>';
+  bpDots();
+  el.hidden = false;
+  el.classList.remove('out', 'go');
+  void el.offsetWidth;
+  el.classList.add('go');
+  document.documentElement.classList.add('bpo');
+  var s0 = el.querySelector('.bp-slide'); if (s0) s0.classList.add('cur', 'on');
+  try { if (SET.hap !== false && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([24, 60, 24]); } catch (e) {}
+  try { if (SET.snd && SX.ctx && SX.ctx.state === 'running') SFX.play('party'); } catch (e) {}
+  if (typeof V52 !== 'undefined') { try { V52.party(list, true); } catch (e) {} }
+  var f = el.querySelector('.bp-card a.btn'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+}
+function bpClose() {
+  if (!BP.open) return;
+  BP.open = false;
+  var el = BP.el;
+  document.documentElement.classList.remove('bpo');
+  if (!el) return;
+  el.classList.add('out');
+  clearTimeout(BP.t);
+  BP.t = setTimeout(function () { el.hidden = true; el.classList.remove('go', 'out'); el.innerHTML = ''; }, 340);
+  try { localStorage.setItem('bb_conf_' + todayUTC(NOW), '1'); } catch (e) {}
+}
+/* the first open of the day, or the new day arriving while the app is open */
 function autoConfetti() {
+  var tp = bpToday();
+  if (!tp.length || bpBusy()) return;
   try {
-    if (!P().some(function (p) { return enrich(p).days === 0; })) return;
     var key = 'bb_conf_' + todayUTC(NOW);
     if (localStorage.getItem(key)) return;
     localStorage.setItem(key, '1');
   } catch (e) {}
-  var tp = P().map(enrich).filter(function (p) { return p.days === 0; });
-  if (typeof V52 !== 'undefined') V52.party(tp);
+  bpOpen(tp);
 }
+/* a tapped reminder always shows it, as soon as the app is ready */
+function bpLater(tries) {
+  tries = tries || 0;
+  if (BP.open || !bpToday().length) return;
+  if ((typeof splash !== 'undefined' && !splash.hidden) || bpBusy()) { if (tries < 60) setTimeout(function () { bpLater(tries + 1); }, 500); return; }
+  if (Date.now() - BP.at < 4000) return;
+  bpOpen(bpToday());
+}
+/* tap the balloons and gift on today's card to watch the celebration again */
+document.addEventListener('click', function (e) {
+  if (BP.open) return;
+  var h = e.target.closest && e.target.closest('.today');
+  if (!h || e.target.closest('a,button')) return;
+  var a = h.querySelector('.art');
+  if (!a) return;
+  var r = a.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  e.stopPropagation();
+  bpOpen(bpToday());
+}, true);
+document.addEventListener('keydown', function (e) {
+  if (!BP.open) return;
+  if (e.key === 'ArrowRight') bpGo(BP.idx + 1); else if (e.key === 'ArrowLeft') bpGo(BP.idx - 1);
+});
 document.addEventListener('click', function (e) {
   var h = e.target.closest && e.target.closest('.today');
   if (h && !e.target.closest('a,button') && typeof V52 !== 'undefined') V52.tap(e.clientX, e.clientY, h);
 });
 /* ---- detail + edit ---- */
-var dsheet = $('dsheet'), curId = null, editId = null, delArm = false, delTimer = 0;
+var dsheet = $('dsheet'), curId = null, editId = null, delArm = false, delTimer = 0, dWish = 0;
 $('dx').innerHTML = $('shx').innerHTML;
 function waWith(p, text) {
   var num = String(p.phone || '').replace(/\D/g, '');
@@ -3067,9 +3318,10 @@ function renderDet() {
   h += '<div class="rh" style="--c:#35E0C3"><i></i>Fun facts</div><div class="ff">' + funFacts(p).map(function (f, i) {
     return '<div class="fx" style="--c:' + f.c + ';--k:' + i + '"><i>' + f.e + '</i><small>' + f.k + '</small><b>' + esc(f.v) + '</b>' + (f.s ? '<em>' + esc(f.s) + '</em>' : '') + '</div>';
   }).join('') + '</div>';
-  h += '<div class="rh" style="--c:#FF5C7A"><i></i>Send a wish</div><button type="button" class="nb pri cardbtn" id="dcard">' + ic('sparkle', 16) + 'Create greeting card</button>' + wishVariants(p).map(function (w, i) {
-    return '<div class="wc"><small>' + w[0] + '</small><p>' + esc(w[1]) + '</p><div class="rowb"><a class="btn" href="' + waWith(p, w[1]) + '" target="_blank" rel="noopener">' + ic('chat', 16) + 'WhatsApp</a><button type="button" class="nb" data-dw="' + i + '">Copy</button></div></div>';
-  }).join('');
+  var wv = wishVariants(p); if (dWish >= wv.length) dWish = 0;
+  h += '<div class="rh" style="--c:#FF5C7A"><i></i>Send a wish</div><button type="button" class="nb pri cardbtn" id="dcard">' + ic('sparkle', 16) + 'Create greeting card</button>' +
+    '<div class="wc one"><div class="wtop"><small>Style</small><select class="in mini2" id="dwish" aria-label="Wish style">' + wv.map(function (w, i) { return '<option value="' + i + '"' + (i === dWish ? ' selected' : '') + '>' + esc(w[0]) + '</option>'; }).join('') + '</select></div>' +
+    '<p id="dwtxt">' + esc(wv[dWish][1]) + '</p><div class="rowb"><a class="btn" id="dwa" href="' + waWith(p, wv[dWish][1]) + '" target="_blank" rel="noopener">' + ic('chat', 16) + 'WhatsApp</a><button type="button" class="nb" data-dw="1">Copy</button></div></div>';
   if (p.year && p.type === 'birthday') { var ml = milestone(p); h += '<div class="ms">' + ic('sparkle', 26) + '<div><b>' + ml.next.toLocaleString('en-IN') + ' days</b><span>Next milestone on ' + ml.when + ' (in ' + ml.left + ' days)</span></div></div>'; }
   if (p.example) h += '<div class="dact"><button type="button" class="pri" id="dedit">Edit</button></div><p class="hint">This is a sample entry. Editing it saves it as your own entry.</p>';
   else h += '<div class="dact"><button type="button" class="pri" id="dedit">Edit</button><button type="button" class="del' + (delArm ? ' arm' : '') + '" id="ddel">' + (delArm ? 'Tap to confirm' : 'Delete') + '</button></div>';
@@ -3079,7 +3331,7 @@ function renderDet() {
   try { if (typeof V52 !== 'undefined') V52.hero(); } catch (e) {}
 }
 function openDet(id, quiet) {
-  curId = id; delArm = false;
+  curId = id; delArm = false; dWish = 0;
   renderDet();
   if (quiet) { dsheet.style.transition = 'none'; dsheet.style.visibility = 'hidden'; }
   dsheet.classList.add('open'); dsheet.setAttribute('aria-hidden', 'false');
@@ -3159,7 +3411,7 @@ dsheet.addEventListener('click', function (e) {
   var t = e.target.closest('#dcard,[data-dw],[data-dph],#dfav,#dedit,#ddel');
   if (!t) return;
   var p = findP(curId); if (!p) return;
-  if (t.dataset.dw) copyTxt(wishVariants(p)[+t.dataset.dw][1], 'Wish copied', t);
+  if (t.dataset.dw) copyTxt(wishVariants(p)[dWish][1], 'Wish copied', t);
   else if (t.dataset.dph) copyTxt(p.phone, 'Number copied');
   else if (t.id === 'dfav') { p.fav = !p.fav; persist(); render(false); t.setAttribute('aria-checked', String(!!p.fav)); }
   else if (t.id === 'dcard') makeCard(enrich(p));
@@ -3176,6 +3428,16 @@ dsheet.addEventListener('click', function (e) {
   }
 });
 dsheet.addEventListener('change', function (e) {
+  if (e.target.id === 'dwish') {
+    var pw = findP(curId); if (!pw) return;
+    var wl = wishVariants(pw), wi = parseInt(e.target.value, 10);
+    if (!(wi >= 0 && wi < wl.length)) wi = 0;
+    dWish = wi;
+    var tx = $('dwtxt'), wa = $('dwa');
+    if (tx) { tx.textContent = wl[wi][1]; tx.classList.remove('wsw'); void tx.offsetWidth; tx.classList.add('wsw'); }
+    if (wa) wa.href = waWith(pw, wl[wi][1]);
+    return;
+  }
   if (e.target.id === 'dlead2') { var p2 = findP(curId); if (p2) { p2.lead2 = parseInt(e.target.value, 10); persist(); render(false); toast(p2.lead2 < 0 ? 'Second reminder off' : 'Second reminder set'); } }
   if (e.target.id === 'dlead') { var p = findP(curId); if (p) { p.lead = parseInt(e.target.value, 10); persist(); render(false); toast('Reminder updated'); } }
 });
@@ -3569,6 +3831,7 @@ function fadeSplash() {
   root.classList.remove('lock');
   setTimeout(function () { splash.hidden = true; }, 600);
   setTimeout(function () { if (typeof V52 !== 'undefined') V52.enter(); }, 300);
+  setTimeout(autoConfetti, 1200);
 }
 /* The home screen's pieces pop out of the gift box one after another, and the box squishes a little each time. */
 function emerge() {
@@ -3603,7 +3866,8 @@ function emerge() {
   var nav = document.querySelector('.nav');
   nav.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 300, fill: 'backwards' });
   splash.classList.add('emerge');
-  setTimeout(function () { countUp(); autoConfetti(); if (typeof V52 !== 'undefined') V52.enter(); }, 1100);
+  setTimeout(function () { countUp(); if (typeof V52 !== 'undefined') V52.enter(); }, 1100);
+  setTimeout(autoConfetti, 2300);
   setTimeout(function () { splash.hidden = true; root.classList.remove('lock'); }, 3100);
 }
 
@@ -3977,9 +4241,9 @@ var V52 = (function () {
     var now = Date.now();
     if (now - lastRk > 280) { lastRk = now; rocket(x, y); }
   }
-  function party(ps) {
+  function party(ps, quiet) {
     if (off()) return;
-    cannons(greet(ps));
+    cannons(quiet ? '' : greet(ps));
     var H = innerHeight, W = innerWidth;
     setTimeout(function () { rocket(W * .3, H * .3, 'ring'); }, 700);
     setTimeout(function () { rocket(W * .7, H * .26, 'heart'); }, 1300);
@@ -4341,7 +4605,20 @@ splash.addEventListener('click', function () {
 if (NATIVE) {
   setTimeout(function () { if (ACC && CL.auto) cloudRun('auto'); }, 4000);
   refreshNote(function () { queueSync(); });
-  var AP = plug('App');
+  var AP = plug('App'), LNP = plug('LocalNotifications');
+  if (LNP && LNP.addListener) { try { var lnr = LNP.addListener('localNotificationActionPerformed', function () { bpLater(0); }); if (lnr && lnr.catch) lnr.catch(function () {}); } catch (e) {} }
+  try {
+    var gt = +localStorage.getItem(GA_KEY) || 0;
+    if (gt) { gaMark(0); if (!ACC && Date.now() - gt < 1200000) { CL.err = 'Google sign-in was interrupted: the phone closed BirthdayBuddy while Google was open. Tap Continue with Google to try again.'; renderProf(); } }
+  } catch (e) {}
+  if (AP) AP.addListener('appRestoredResult', function (r) {
+    try {
+      if (!r || r.pluginId !== 'GoogleAuth' || r.methodName !== 'signIn') return;
+      clearTimeout(gaWatch); gaMark(0); gaBusy = false;
+      if (r.success && r.data) gaFinish(r.data);
+      else { var q = gaErr(r.error || {}); CL.err = q.cancel ? '' : q.text; renderProf(); }
+    } catch (e) {}
+  });
   if (AP) AP.addListener('backButton', function () {
     if (PL.on && PL.mode === 'unlock' && !PL.forgot) { try { AP.exitApp(); } catch (e) {} return; }
     if (!splashDone && !PL.on) return;
@@ -4350,7 +4627,7 @@ if (NATIVE) {
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshNote(); queueSync(); if (ACC && CL.auto && Date.now() - CL.chk > 600000) cloudRun('auto'); } });
 }
 /* ---- v49: background music and tap sounds ---- */
-var MU = { a: null, want: false, fail: false, blocked: false, f: 0, tf: 0, tmr: 0, n: 0, tried: 0 }, MU_KEY = 'bb_msc_pos', MU_SRC = 'piano.mp3', MU_RATE = 0.75, MU_VOL = 0.64;
+var MU = { a: null, want: false, fail: false, blocked: false, f: 0, tf: 0, tmr: 0, n: 0, tried: 0 }, MU_KEY = 'bb_msc_pos', MU_SRC = 'piano.mp3', MU_RATE = 0.65, MU_VOL = 0.64;
 function muClamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 function muSave() {
   try { if (MU.a && MU.a.currentTime > 1) localStorage.setItem(MU_KEY, String(Math.floor(MU.a.currentTime))); } catch (e) {}
@@ -4456,6 +4733,7 @@ function sfxSeq(kind) {
   if (kind === 'off') return [[7, 0], [0, 0.075]];
   if (kind === 'ok') return [[0, 0], [4, 0.08], [7, 0.16], [12, 0.24]];
   if (kind === 'fav') return [[7, 0], [12, 0.07], [16, 0.14]];
+  if (kind === 'party') return [[0, 0], [4, 0.09], [7, 0.18], [12, 0.27], [16, 0.38], [19, 0.5]];
   if (kind === 'err') return [[-5, 0], [-9, 0.09]];
   if (kind === 'back') return [[-3, 0]];
   SX.idx = Math.max(0, Math.min(SXPENT.length - 1, SX.idx + [-1, 1, 1, -2, 2, 0][Math.floor(Math.random() * 6)]));
@@ -4507,6 +4785,7 @@ function dayTick() {
   try { render(false); } catch (e) {}
   try { if (rsheet.classList.contains('open')) renderRem(); } catch (e) {}
   queueSync();
+  setTimeout(autoConfetti, 700);
 }
 function onResume() {
   dayTick();
