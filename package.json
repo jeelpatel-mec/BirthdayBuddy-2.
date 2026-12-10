@@ -1,8 +1,9 @@
 {
   "name": "birthdaybuddy",
-  "version": "1.9.6",
+  "version": "1.10.0",
   "private": true,
   "scripts": {
+    "postinstall": "python3 bb_hook.py || true",
     "capacitor:sync:after": "python3 setup_android.py"
   },
   "dependencies": {
@@ -11,6 +12,7 @@
     "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2",
     "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
     "@capacitor/local-notifications": "^6.0.0",
     "@capacitor/share": "^6.0.0",
     "@codetrix-studio/capacitor-google-auth": "^3.4.0-rc.4"
